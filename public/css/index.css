@@ -16,7 +16,7 @@
 /* These decorative loops use literal durations, so the --motion-* token
    zeroing in tokens.css doesn't reach them — disable them explicitly. */
 @media (prefers-reduced-motion: reduce) {
-  .status-strip[data-state="tracking"] .row:first-child::before,
+  .status-strip[data-state="tracking"] .tracking-grid::before,
   .status-strip .pred-pending::after,
   .primary-action .loading-dots { animation: none; }
 }
@@ -77,6 +77,14 @@
   color: var(--ink-muted);
   font-weight: 400;
   letter-spacing: 0.04em;
+}
+
+.status-strip .elapsed {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--ink-muted);
+  font-weight: 400;
+  font-feature-settings: "tnum" 1;
 }
 
 .status-strip .pred-pending {
@@ -172,16 +180,36 @@
 }
 .status-strip[data-state="tracking"] .time { color: var(--ink); }
 .status-strip[data-state="tracking"] .label { color: var(--leaf-deep); }
-/* LIVE pulse dot ahead of the first row */
-.status-strip[data-state="tracking"] .row:first-child::before {
+
+/* Tracking card body: left column = time/ETA, right column = direction label / undo pill */
+.status-strip[data-state="tracking"] .tracking-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: var(--sp-2);
+  row-gap: var(--sp-2);
+  align-items: baseline;
+  padding-left: var(--sp-4);
+}
+.status-strip[data-state="tracking"] .tracking-grid .label {
+  justify-self: end;
+}
+.status-strip[data-state="tracking"] .tracking-grid .undo-pill {
+  justify-self: end;
+  align-self: end;
+  margin-left: 0;
+}
+/* LIVE pulse dot ahead of the time text */
+.status-strip[data-state="tracking"] .tracking-grid::before {
   content: "";
+  position: absolute;
+  left: 0;
+  top: 0.5em;
   width: 8px; height: 8px;
-  align-self: center;
   background: var(--leaf);
   border-radius: var(--r-full);
   box-shadow: 0 0 0 3px rgba(92, 140, 74, 0.22);
   animation: live-pulse 1.6s ease-in-out infinite;
-  flex-shrink: 0;
 }
 .status-strip .undo-pill {
   display: inline-flex;
