@@ -372,7 +372,7 @@ function renderStrip(payload) {
     const undoHtml = undoLeft > 0
       ? `<button class="undo-pill" id="undo-pill" type="button" aria-label="撤銷上車">undo <span class="count mono">${undoLeft}</span></button>`
       : '';
-    const durationHtml = ob.pred && ob.pred.durationMin != null ? ` <span class="small">(${ob.pred.durationMin}分鐘)</span>` : '';
+    const durationHtml = ob.pred && ob.pred.durationMin != null ? `<span class="elapsed">/${ob.pred.durationMin}分鐘</span>` : '';
     const etaHtml = ob.pred
       ? `<div class="eta">ETA ${ob.pred.eta}${durationHtml}</div>`
       : '<div class="row"><span class="pred-pending">ETA 累積中</span></div>';
