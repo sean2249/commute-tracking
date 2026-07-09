@@ -249,8 +249,8 @@ async function handlePrimary() {
   if (event === 'board') {
     let pred = null;
     if (data.prediction) {
-      const { eta, swing } = buildEtaText(formatTime(data.local_time), data.prediction);
-      pred = { eta, swing, n: data.prediction.n };
+      const { eta } = buildEtaText(formatTime(data.local_time), data.prediction);
+      pred = { eta, durationMin: Math.round(data.prediction.median_min) };
     }
     setOpenBoard({ id: data.id, direction, event_at: data.logged_at, pred });
     scheduleReminder();
@@ -372,17 +372,17 @@ function renderStrip(payload) {
     const undoHtml = undoLeft > 0
       ? `<button class="undo-pill" id="undo-pill" type="button" aria-label="撤銷上車">undo <span class="count mono">${undoLeft}</span></button>`
       : '';
+    const durationHtml = ob.pred && ob.pred.durationMin != null ? `<span class="elapsed">/${ob.pred.durationMin}分鐘</span>` : '';
     const etaHtml = ob.pred
-      ? `<div class="eta">ETA ${ob.pred.eta} <span class="small">· n=${ob.pred.n} · ±${ob.pred.swing}min</span></div>`
+      ? `<div class="eta">ETA ${ob.pred.eta}${durationHtml}</div>`
       : '<div class="row"><span class="pred-pending">ETA 累積中</span></div>';
     strip.innerHTML = `
-      <div class="row">
-        <span class="time">${startedAt}</span>
-        <span class="label">${dirLabel} · 上車</span>
+      <div class="tracking-grid">
+        <span class="time">${startedAt}<span class="elapsed">/${minsAgo}分鐘</span></span>
+        <span class="label">${dirLabel}</span>
+        ${etaHtml}
         ${undoHtml}
       </div>
-      ${etaHtml}
-      <div class="row muted"><span class="small">追蹤中 · ${minsAgo} 分鐘前</span></div>
     `;
     const ub = document.getElementById('undo-pill');
     if (ub) ub.addEventListener('click', () => undoBoard(ob.id));
