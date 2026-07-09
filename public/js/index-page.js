@@ -249,8 +249,8 @@ async function handlePrimary() {
   if (event === 'board') {
     let pred = null;
     if (data.prediction) {
-      const { eta, swing } = buildEtaText(formatTime(data.local_time), data.prediction);
-      pred = { eta, swing, n: data.prediction.n, durationMin: Math.round(data.prediction.median_min) };
+      const { eta } = buildEtaText(formatTime(data.local_time), data.prediction);
+      pred = { eta, durationMin: Math.round(data.prediction.median_min) };
     }
     setOpenBoard({ id: data.id, direction, event_at: data.logged_at, pred });
     scheduleReminder();
