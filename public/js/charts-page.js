@@ -10,6 +10,8 @@ const DIR_LABELS = { to_work: 'To work', from_work: 'From work' };
 // Strict am/pm semantics: to_work = sun (--am), from_work = clay (--pm).
 const DIR_TOKENS = { to_work: '--am', from_work: '--pm' };
 const DIRECTIONS = ['to_work', 'from_work'];
+// Split the morning (to_work) boarding scatter at 10:00 into an early / late chart.
+const BOARDING_SPLIT_MIN = 10 * 60;
 
 const chartInstances = {};
 
@@ -363,19 +365,35 @@ function boardingXScale(rows) {
 
 function renderBoarding(durations) {
   const rows = durations.filter((d) => d.board_minutes != null);
-  // Split into one chart per direction (上班 / 下班); each gets an x-axis scaled
-  // to its own boarding window.
-  DIRECTIONS.forEach((dir) => {
-    const dirRows = rows.filter((d) => d.direction === dir);
+
+  // Morning (to_work) is split at 10:00 into two charts — early vs. late
+  // boarding often behave differently, so they get separate scatters/fit lines.
+  const toWork = rows.filter((d) => d.direction === 'to_work');
+  [
+    { suffix: 'before10', dirRows: toWork.filter((d) => d.board_minutes < BOARDING_SPLIT_MIN) },
+    { suffix: 'after10', dirRows: toWork.filter((d) => d.board_minutes >= BOARDING_SPLIT_MIN) },
+  ].forEach(({ suffix, dirRows }) => {
     renderScatterFactor({
-      canvasId: `chart-boarding-${dir}`,
-      sectionId: `section-boarding-${dir}`,
-      nId: `n-boarding-${dir}`,
+      canvasId: `chart-boarding-to_work-${suffix}`,
+      sectionId: `section-boarding-to_work-${suffix}`,
+      nId: `n-boarding-to_work-${suffix}`,
       rows: dirRows,
       xOf: (d) => d.board_minutes,
       xScale: boardingXScale(dirRows),
-      directions: [dir],
+      directions: ['to_work'],
     });
+  });
+
+  // Evening (from_work) stays a single chart, scaled to its own boarding window.
+  const fromRows = rows.filter((d) => d.direction === 'from_work');
+  renderScatterFactor({
+    canvasId: 'chart-boarding-from_work',
+    sectionId: 'section-boarding-from_work',
+    nId: 'n-boarding-from_work',
+    rows: fromRows,
+    xOf: (d) => d.board_minutes,
+    xScale: boardingXScale(fromRows),
+    directions: ['from_work'],
   });
 }
 
